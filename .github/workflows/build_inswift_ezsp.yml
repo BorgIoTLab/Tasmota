@@ -1,0 +1,57 @@
+name: Build Inswift ETH-MG21 EZSP
+
+on:
+  push:
+    branches:
+      - inswift-mg21-ezsp-v16
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-inswift:
+    name: Build Tasmota32 EZSP
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install pioarduino
+
+      - name: Configure PlatformIO
+        run: |
+          cat > platformio_override.ini <<'EOF'
+          [platformio]
+          default_envs = tasmota32-inswift-ezsp
+          EOF
+
+      - name: Verify EZSP configuration
+        run: |
+          test -f tasmota/user_config_override.h
+          grep -q "USE_ZIGBEE_EZSP" tasmota/user_config_override.h
+          grep -q "USE_ZIGBEE_ZNP" tasmota/user_config_override.h
+          grep -q "\[env:tasmota32-inswift-ezsp\]" platformio_tasmota_env32.ini
+
+      - name: Build Inswift EZSP firmware
+        run: |
+          platformio run -e tasmota32-inswift-ezsp
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inswift-MG21-EZSP
+          path: |
+            build_output/firmware/*.bin
+            build_output/firmware/*.bin.gz
+          if-no-files-found: error
