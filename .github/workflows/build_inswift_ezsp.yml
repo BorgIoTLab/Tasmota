@@ -47,10 +47,13 @@ jobs:
 
       - name: Build Inswift EZSP firmware
         run: |
-          platformio pkg list -e tasmota32-inswift-ezsp || true
+          python -m pip install --target "$GITHUB_WORKSPACE/pio-deps" colorama
 
-          if [ -x "$HOME/.platformio/penv/bin/python" ]; then
-            "$HOME/.platformio/penv/bin/python" -m pip install colorama
+          export PYTHONPATH="$GITHUB_WORKSPACE/pio-deps${PYTHONPATH:+:$PYTHONPATH}"
+
+          python -c "import colorama; print('Colorama OK:', colorama.__version__)"
+
+          platformio run -e tasmota32-inswift-ezsp
           fi
 
           platformio run -e tasmota32-inswift-ezsp
