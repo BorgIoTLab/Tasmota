@@ -47,7 +47,12 @@ jobs:
 
       - name: Build Inswift EZSP firmware
         run: |
-          python -m pip install colorama
+          platformio pkg list -e tasmota32-inswift-ezsp || true
+
+          if [ -x "$HOME/.platformio/penv/bin/python" ]; then
+            "$HOME/.platformio/penv/bin/python" -m pip install colorama
+          fi
+
           platformio run -e tasmota32-inswift-ezsp
 
       - name: Upload firmware
