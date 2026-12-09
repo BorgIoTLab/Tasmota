@@ -48,14 +48,8 @@ jobs:
       - name: Build Inswift EZSP firmware
         run: |
           python -m pip install --target "$GITHUB_WORKSPACE/pio-deps" colorama
-
           export PYTHONPATH="$GITHUB_WORKSPACE/pio-deps${PYTHONPATH:+:$PYTHONPATH}"
-
           python -c "import colorama; print('Colorama OK:', colorama.__version__)"
-
-          platformio run -e tasmota32-inswift-ezsp
-          fi
-
           platformio run -e tasmota32-inswift-ezsp
 
       - name: Upload firmware
